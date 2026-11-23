@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Present Continuous - Interactive Test</title>
+    <style>
+        :root {
+            --primary: #4A90E2;
+            --success: #7ED321;
+            --error: #D0021B;
+            --bg: #F5F7FA;
+            --text: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 { color: var(--primary); }
+        .student-info {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #E8F0FE;
+            border-radius: 8px;
+        }
+        .student-info input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            flex: 1;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .student-info div { flex: 1; }
+        .exercise {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed #eee;
+        }
+        .exercise:last-child { border-bottom: none; }
+        .question {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+        select, input[type="text"] {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            margin: 0 5px;
+        }
+        .radio-group label {
+            display: inline-block;
+            margin-right: 20px;
+            cursor: pointer;
+        }
+        
+        /* Визуальная проверка */
+        .correct { background-color: #e6ffed; border-left: 5px solid var(--success); }
+        .incorrect { background-color: #ffeef0; border-left: 5px solid var(--error); }
+
+        /* Стили для сборки предложений (Задание 2) */
+        .sentence-builder {
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            background: #fafafa;
+        }
+        .target-zone {
+            min-height: 45px;
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-bottom: 10px;
+            align-content: flex-start;
+        }
+        .source-zone {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .word-block {
+            background: #e0e0e0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            font-size: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .word-block:hover { background: #d0d0d0; transform: translateY(-2px); }
+        .target-zone .word-block { 
+            background: #cce5ff; 
+            color: #004085; 
+            border: 1px solid #b8daff;
+        }
+        .target-zone .word-block:hover { background: #b8daff; }
+
+        /* Кнопки */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn-check { background: var(--primary); color: white; }
+        .btn-check:hover { background: #357ABD; }
+        .btn-submit { background: var(--success); color: white; display: none; }
+        .btn-submit:hover { background: #6BBF1A; }
+
+        #score-display {
+            display: none;
+            text-align: center;
+            font-size: 1.5em;
+            margin: 20px 0;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 8px;
+            border: 1px solid #ffeeba;
+        }
+    </style>
+    <!-- Подключение Formspree Ajax SDK -->
+    <script>
+        window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
+        formspree('initForm', { formElement: '#my-form', formId: 'xljbobyk' });
+    </script>
+    <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+</head>
+<body>
+
+<div class="container">
+    <div data-fs-success style="color: var(--success); font-weight: bold; text-align: center; margin-bottom: 20px;"></div>
+    <div data-fs-error style="color: var(--error); font-weight: bold; text-align: center; margin-bottom: 20px;"></div>
+
+    <form id="my-form" action="https://formspree.io/f/xljbobyk" method="POST">
+        <!-- Сбор данных ученика -->
+        <div class="student-info">
+            <div>
+                <label for="name">Name (Имя) *:</label>
+                <input type="text" id="name" name="Name" data-fs-field required placeholder="Иван">
+                <span data-fs-error="Name" style="color: var(--error); font-size: 0.8em;"></span>
+            </div>
+            <div>
+                <label for="class">Class (Класс) *:</label>
+                <input type="text" id="class" name="Class" data-fs-field required placeholder="5А">
+                <span data-fs-error="Class" style="color: var(--error); font-size: 0.8em;"></span>
+            </div>
+        </div>
+
+        <!-- Скрытые поля для баллов -->
+        <input type="hidden" name="Score_Vocabulary" id="score-vocab" value="0">
+        <input type="hidden" name="Score_Exercise_1" id="score-ex1" value="0">
+        <input type="hidden" name="Score_Exercise_2" id="score-ex2" value="0">
+        <input type="hidden" name="Score_Exercise_3" id="score-ex3" value="0">
+        <input type="hidden" name="Total_Score" id="score-total" value="0">
+
+        <!-- Задание 0: Лексика -->
+        <div class="exercise" id="ex-vocab">
+            <h2>0. Vocabulary (Лексика)</h2>
+            <p>Match the animals with the correct words.</p>
+            <div class="question">
+                🐒 <select name="V_1" data-correct="a monkey">
+                    <option value="">Select...</option><option value="a monkey">a monkey</option><option value="a hippo">a hippo</option><option value="a dolphin">a dolphin</option><option value="a lizard">a lizard</option><option value="a whale">a whale</option><option value="a crocodile">a crocodile</option><option value="a seal">a seal</option><option value="a giraffe">a giraffe</option>
+                </select>
+            </div>
+            <div class="question">
+                🦛 <select name="V_2" data-correct="a hippo">
+                    <option value="">Select...</option><option value="a monkey">a monkey</option><option value="a hippo">a hippo</option><option value="a dolphin">a dolphin</option><option value="a lizard">a lizard</option><option value="a whale">a whale</option><option value="a crocodile">a crocodile</option><option value="a seal">a seal</option><option value="a giraffe">a giraffe</option>
+                </select>
+            </div>
+            <div class="question">
+                🐬 <select name="V_3" data-correct="a dolphin">
+                    <option value="">Select...</option><option value="a monkey">a monkey</option><option value="a hippo">a hippo</option><option value="a dolphin">a dolphin</option><option value="a lizard">a lizard</option><option value="a whale">a whale</option><option value="a crocodile">a crocodile</option><option value="a seal">a seal</option><option value="a giraffe">a giraffe</option>
+                </select>
+            </div>
+            <div class="question">
+                🦎 <select name="V_4" data-correct="a lizard">
+                    <option value="">Select...</option><option value="a monkey">a monkey</option><option value="a hippo">a hippo</option><option value="a dolphin">a dolphin</option><option value="a lizard">a lizard</option><option value="a whale">a whale</option><option value="a crocodile">a crocodile</option><option value="a seal">a seal</option><option value="a giraffe">a giraffe</option>
+                </select>
+            </div>
+            <div class="question">
+                🐋 <select name="V_5" data-correct="a whale">
+                    <option value="">Select...</option><option value="a monkey">a monkey</option><option value="a hippo">a hippo</option><option value="a dolphin">a dolphin</option><option value="a lizard">a lizard</option><option value="a whale">a whale</option><option value="a crocodile">a crocodile</option><option value="a seal">a seal</option><option value="a giraffe">a giraffe</option>
+                </select>
+            </div>
+            <div class="question">
+                🐊 <select name="V_6" data-correct="a crocodile">
+                    <option value="">Select...</option><option value="a monkey">a monkey</option><option value="a hippo">a hippo</option><option value="a dolphin">a dolphin</option><option value="a lizard">a lizard</option><option value="a whale">a whale</option><option value="a crocodile">a crocodile</option><option value="a seal">a seal</option><option value="a giraffe">a giraffe</option>
+                </select>
+            </div>
+            <div class="question">
+                🦭 <select name="V_7" data-correct="a seal">
+                    <option value="">Select...</option><option value="a monkey">a monkey</option><option value="a hippo">a hippo</option><option value="a dolphin">a dolphin</option><option value="a lizard">a lizard</option><option value="a whale">a whale</option><option value="a crocodile">a crocodile</option><option value="a seal">a seal</option><option value="a giraffe">a giraffe</option>
+                </select>
+            </div>
+            <div class="question">
+                🦒 <select name="V_8" data-correct="a giraffe">
+                    <option value="">Select...</option><option value="a monkey">a monkey</option><option value="a hippo">a hippo</option><option value="a dolphin">a dolphin</option><option value="a lizard">a lizard</option><option value="a whale">a whale</option><option value="a crocodile">a crocodile</option><option value="a seal">a seal</option><option value="a giraffe">a giraffe</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Задание 1 -->
+        <div class="exercise" id="ex1">
+            <h2>1. Match the sentences.</h2>
+            <div class="question">
+                1. It's Saturday. I 
+                <select name="Ex1_1" data-correct="am cleaning my room.">
+                    <option value="">...</option><option value="It's clapping.">It's clapping.</option><option value="am cleaning my room.">am cleaning my room.</option><option value="is eating from the tree.">is eating from the tree.</option><option value="is sitting in the sun.">is sitting in the sun.</option><option value="is going to bed.">is going to bed.</option>
+                </select>
+            </div>
+            <div class="question">
+                2. Look! The lizard 
+                <select name="Ex1_2" data-correct="is sitting in the sun.">
+                    <option value="">...</option><option value="It's clapping.">It's clapping.</option><option value="am cleaning my room.">am cleaning my room.</option><option value="is eating from the tree.">is eating from the tree.</option><option value="is sitting in the sun.">is sitting in the sun.</option><option value="is going to bed.">is going to bed.</option>
+                </select>
+            </div>
+            <div class="question">
+                3. It's 10 pm. Mary 
+                <select name="Ex1_3" data-correct="is going to bed.">
+                    <option value="">...</option><option value="It's clapping.">It's clapping.</option><option value="am cleaning my room.">am cleaning my room.</option><option value="is eating from the tree.">is eating from the tree.</option><option value="is sitting in the sun.">is sitting in the sun.</option><option value="is going to bed.">is going to bed.</option>
+                </select>
+            </div>
+            <div class="question">
+                4. Look at the seal! 
+                <select name="Ex1_4" data-correct="It's clapping.">
+                    <option value="">...</option><option value="It's clapping.">It's clapping.</option><option value="am cleaning my room.">am cleaning my room.</option><option value="is eating from the tree.">is eating from the tree.</option><option value="is sitting in the sun.">is sitting in the sun.</option><option value="is going to bed.">is going to bed.</option>
+                </select>
+            </div>
+            <div class="question">
+                5. The giraffe 
+                <select name="Ex1_5" data-correct="is eating from the tree.">
+                    <option value="">...</option><option value="It's clapping.">It's clapping.</option><option value="am cleaning my room.">am cleaning my room.</option><option value="is eating from the tree.">is eating from the tree.</option><option value="is sitting in the sun.">is sitting in the sun.</option><option value="is going to bed.">is going to bed.</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Задание 2 (Обновлено: Сборка из блоков) -->
+        <div class="exercise" id="ex2">
+            <h2>2. Make up the sentences.</h2>
+            <p style="font-size: 0.9em; color: #666;">Click on the words below to build the sentence. Click on a word in the sentence to remove it.</p>
+            
+            <div class="question" data-correct="The monkey laughing is">
+                <div class="sentence-builder">
+                    <div class="target-zone" id="target-1"></div>
+                    <div class="source-zone" id="source-1"></div>
+                </div>
+                <input type="hidden" name="Ex2_1" id="input-Ex2_1" value="">
+            </div>
+
+            <div class="question" data-correct="swimming dolphin the sea in is The">
+                <div class="sentence-builder">
+                    <div class="target-zone" id="target-2"></div>
+                    <div class="source-zone" id="source-2"></div>
+                </div>
+                <input type="hidden" name="Ex2_2" id="input-Ex2_2" value="">
+            </div>
+
+            <div class="question" data-correct="A hippo how learning is to run Look!">
+                <div class="sentence-builder">
+                    <div class="target-zone" id="target-3"></div>
+                    <div class="source-zone" id="source-3"></div>
+                </div>
+                <input type="hidden" name="Ex2_3" id="input-Ex2_3" value="">
+            </div>
+
+            <div class="question" data-correct="am running I in the park">
+                <div class="sentence-builder">
+                    <div class="target-zone" id="target-4"></div>
+                    <div class="source-zone" id="source-4"></div>
+                </div>
+                <input type="hidden" name="Ex2_4" id="input-Ex2_4" value="">
+            </div>
+
+            <div class="question" data-correct="crocodile The crying on its own is">
+                <div class="sentence-builder">
+                    <div class="target-zone" id="target-5"></div>
+                    <div class="source-zone" id="source-5"></div>
+                </div>
+                <input type="hidden" name="Ex2_5" id="input-Ex2_5" value="">
+            </div>
+
+            <div class="question" data-correct="The eating from the is giraffe tree">
+                <div class="sentence-builder">
+                    <div class="target-zone" id="target-6"></div>
+                    <div class="source-zone" id="source-6"></div>
+                </div>
+                <input type="hidden" name="Ex2_6" id="input-Ex2_6" value="">
+            </div>
+        </div>
+
+        <!-- Задание 3 -->
+        <div class="exercise" id="ex3">
+            <h2>3. Circle the correct answer.</h2>
+            <div class="question">
+                1. The ______ are sitting in the sun.<br>
+                <div class="radio-group">
+                    <label><input type="radio" name="Ex3_1" value="lizard" data-correct="lizards"> a) lizard</label>
+                    <label><input type="radio" name="Ex3_1" value="lizards" data-correct="lizards"> b) lizards</label>
+                </div>
+            </div>
+            <div class="question">
+                2. It's Saturday. ______ are playing in the park.<br>
+                <div class="radio-group">
+                    <label><input type="radio" name="Ex3_2" value="We" data-correct="We"> a) We</label>
+                    <label><input type="radio" name="Ex3_2" value="He" data-correct="We"> b) He</label>
+                </div>
+            </div>
+            <div class="question">
+                3. Look! The ______ are clapping.<br>
+                <div class="radio-group">
+                    <label><input type="radio" name="Ex3_3" value="seal" data-correct="seals"> a) seal</label>
+                    <label><input type="radio" name="Ex3_3" value="seals" data-correct="seals"> b) seals</label>
+                </div>
+            </div>
+            <div class="question">
+                4. It's lunchtime. ______ are eating soup.<br>
+                <div class="radio-group">
+                    <label><input type="radio" name="Ex3_4" value="I" data-correct="They"> a) I</label>
+                    <label><input type="radio" name="Ex3_4" value="They" data-correct="They"> b) They</label>
+                </div>
+            </div>
+            <div class="question">
+                5. Funny ______ are looking at me at the zoo.<br>
+                <div class="radio-group">
+                    <label><input type="radio" name="Ex3_5" value="animal" data-correct="animals"> a) animal</label>
+                    <label><input type="radio" name="Ex3_5" value="animals" data-correct="animals"> b) animals</label>
+                </div>
+            </div>
+        </div>
+
+        <div id="score-display"></div>
+
+        <button type="button" class="btn btn-check" id="check-btn">Check Answers (Проверить)</button>
+        <button type="submit" class="btn btn-submit" id="submit-btn" data-fs-submit-btn>Send to Teacher (Отправить)</button>
+    </form>
+</div>
+
+<script>
+    // --- ЛОГИКА ДЛЯ ЗАДАНИЯ 2 (СБОРКА ПРЕДЛОЖЕНИЙ) ---
+    const ex2Data = {
+        1: ["The", "monkey", "laughing", "is"],
+        2: ["swimming", "dolphin", "the sea", "in", "is", "The"],
+        3: ["A hippo", "how", "learning", "is", "to run", "Look!"],
+        4: ["am", "running", "I", "in the", "park"],
+        5: ["crocodile", "The", "crying", "on its own", "is"],
+        6: ["The", "eating", "from the", "is", "giraffe", "tree"]
+    };
+
+    // Перемешивание массива
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // Инициализация блоков
+    for (let i = 1; i <= 6; i++) {
+        const sourceZone = document.getElementById(`source-${i}`);
+        const targetZone = document.getElementById(`target-${i}`);
+        const hiddenInput = document.getElementById(`input-Ex2_${i}`);
+        
+        // Создаем блоки и перемешиваем
+        const shuffledWords = shuffleArray([...ex2Data[i]]);
+        
+        shuffledWords.forEach(word => {
+            const block = document.createElement('div');
+            block.className = 'word-block';
+            block.textContent = word;
+            
+            // Клик по слову в источнике -> добавление в предложение
+            block.addEventListener('click', function() {
+                targetZone.appendChild(this);
+                updateHiddenInput(i, targetZone, hiddenInput);
+            });
+            
+            sourceZone.appendChild(block);
+        });
+
+        // Обработчик клика по зоне цели (чтобы убрать слово)
+        targetZone.addEventListener('click', function(e) {
+            if (e.target.classList.contains('word-block')) {
+                sourceZone.appendChild(e.target);
+                updateHiddenInput(i, targetZone, hiddenInput);
+            }
+        });
+    }
+
+    // Обновление скрытого поля для отправки на Formspree
+    function updateHiddenInput(id, targetZone, hiddenInput) {
+        const words = Array.from(targetZone.children).map(block => block.textContent);
+        hiddenInput.value = words.join(' ');
+    }
+
+
+    // --- ЛОГИКА ПРОВЕРКИ ВСЕХ ЗАДАНИЙ ---
+    document.getElementById('check-btn').addEventListener('click', function() {
+        let scores = { vocab: 0, ex1: 0, ex2: 0, ex3: 0 };
+        
+        // Функция нормализации (убирает знаки препинания и лишние пробелы)
+        const normalize = (str) => {
+            return str.toLowerCase()
+                      .replace(/[.,!?]/g, '')
+                      .trim()
+                      .replace(/\s+/g, ' ');
+        };
+
+        // Проверка Задания 0 (Vocabulary) и Задания 1 (Match)
+        document.querySelectorAll('select[data-correct]').forEach(select => {
+            const parent = select.closest('.question');
+            parent.classList.remove('correct', 'incorrect');
+            
+            if (select.value === select.dataset.correct) {
+                parent.classList.add('correct');
+                if(select.name.startsWith('V_')) scores.vocab++;
+                if(select.name.startsWith('Ex1_')) scores.ex1++;
+            } else {
+                parent.classList.add('incorrect');
+            }
+        });
+
+        // Проверка Задания 2 (Сборка предложений)
+        for(let i = 1; i <= 6; i++) {
+            const parent = document.getElementById(`target-${i}`).closest('.question');
+            const hiddenInput = document.getElementById(`input-Ex2_${i}`);
+            const correctAnswer = parent.dataset.correct;
+            
+            parent.classList.remove('correct', 'incorrect');
+            
+            if (normalize(hiddenInput.value) === normalize(correctAnswer)) {
+                parent.classList.add('correct');
+                scores.ex2++;
+            } else {
+                parent.classList.add('incorrect');
+            }
+        }
+
+        // Проверка Задания 3 (Radio)
+        for(let i = 1; i <= 5; i++) {
+            const radios = document.getElementsByName(`Ex3_${i}`);
+            const parent = radios[0].closest('.question');
+            parent.classList.remove('correct', 'incorrect');
+            
+            let isCorrect = false;
+            radios.forEach(radio => {
+                if (radio.checked && radio.value === radio.dataset.correct) {
+                    isCorrect = true;
+                }
+            });
+
+            if (isCorrect) {
+                parent.classList.add('correct');
+                scores.ex3++;
+            } else {
+                parent.classList.add('incorrect');
+            }
+        }
+
+        // Итоговый подсчет
+        const total = scores.vocab + scores.ex1 + scores.ex2 + scores.ex3;
+        
+        // Обновление скрытых полей
+        document.getElementById('score-vocab').value = scores.vocab;
+        document.getElementById('score-ex1').value = scores.ex1;
+        document.getElementById('score-ex2').value = scores.ex2;
+        document.getElementById('score-ex3').value = scores.ex3;
+        document.getElementById('score-total').value = total;
+
+        // Отображение результата
+        const scoreDisplay = document.getElementById('score-display');
+        scoreDisplay.style.display = 'block';
+        scoreDisplay.innerHTML = `
+            <strong>Your Results:</strong><br>
+            Vocabulary: ${scores.vocab} / 8<br>
+            Exercise 1: ${scores.ex1} / 5<br>
+            Exercise 2: ${scores.ex2} / 6<br>
+            Exercise 3: ${scores.ex3} / 5<br>
+            <hr style="margin: 10px 0; border: 0; border-top: 1px solid #ccc;">
+            <span style="color: #4A90E2; font-size: 1.2em;">Total Score: ${total} / 24</span>
+        `;
+
+        // Показ кнопки отправки
+        document.getElementById('submit-btn').style.display = 'block';
+        
+        scoreDisplay.scrollIntoView({ behavior: 'smooth' });
+    });
+
+
+    // --- ПРОВЕРКА ОБЯЗАТЕЛЬНЫХ ПОЛЕЙ ПЕРЕД ОТПРАВКОЙ ---
+    document.getElementById('my-form').addEventListener('submit', function(e) {
+        const submitBtn = document.getElementById('submit-btn');
+        const nameInput = document.getElementById('name');
+        const classInput = document.getElementById('class');
+        
+        // 1. Проверка, нажал ли ученик кнопку "Проверить"
+        if (submitBtn.style.display !== 'block') {
+            e.preventDefault();
+            alert('Пожалуйста, сначала нажмите "Check Answers" (Проверить), чтобы узнать свой результат!');
+            return;
+        }
+
+        // 2. Проверка заполнения Имени и Класса
+        if (!nameInput.value.trim() || !classInput.value.trim()) {
+            e.preventDefault();
+            alert('Пожалуйста, обязательно заполните поля "Name" и "Class" перед отправкой учителю!');
+            
+            // Подсвечиваем пустые поля красным
+            if (!nameInput.value.trim()) nameInput.style.border = '2px solid var(--error)';
+            if (!classInput.value.trim()) classInput.style.border = '2px solid var(--error)';
+            
+            return;
+        } else {
+            // Убираем красную рамку, если все заполнено
+            nameInput.style.border = '1px solid #ccc';
+            classInput.style.border = '1px solid #ccc';
+        }
+    });
+</script>
+</body>
+</html>
