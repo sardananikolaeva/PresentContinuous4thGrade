@@ -131,6 +131,7 @@
         .btn-check:hover { background: #357ABD; }
         .btn-submit { background: var(--success); color: white; display: none; }
         .btn-submit:hover { background: #6BBF1A; }
+        .btn-submit:disabled { background: #a0a0a0; cursor: not-allowed; }
 
         #score-display {
             display: none;
@@ -142,32 +143,36 @@
             border-radius: 8px;
             border: 1px solid #ffeeba;
         }
+        
+        #success-message {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: #e6ffed;
+            color: #2b7a0b;
+            border-radius: 8px;
+            border: 2px solid var(--success);
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 20px;
+        }
     </style>
-    <!-- Подключение Formspree Ajax SDK -->
-    <script>
-        window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
-        formspree('initForm', { formElement: '#my-form', formId: 'xljbobyk' });
-    </script>
-    <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
 </head>
 <body>
 
 <div class="container">
-    <div data-fs-success style="color: var(--success); font-weight: bold; text-align: center; margin-bottom: 20px;"></div>
-    <div data-fs-error style="color: var(--error); font-weight: bold; text-align: center; margin-bottom: 20px;"></div>
+    <div id="success-message">🎉 Спасибо! Ваша работа успешно отправлена учителю.</div>
 
     <form id="my-form" action="https://formspree.io/f/xljbobyk" method="POST">
         <!-- Сбор данных ученика -->
         <div class="student-info">
             <div>
                 <label for="name">Name (Имя) *:</label>
-                <input type="text" id="name" name="Name" data-fs-field required placeholder="Иван">
-                <span data-fs-error="Name" style="color: var(--error); font-size: 0.8em;"></span>
+                <input type="text" id="name" name="Name" required placeholder="Иван">
             </div>
             <div>
                 <label for="class">Class (Класс) *:</label>
-                <input type="text" id="class" name="Class" data-fs-field required placeholder="5А">
-                <span data-fs-error="Class" style="color: var(--error); font-size: 0.8em;"></span>
+                <input type="text" id="class" name="Class" required placeholder="5А">
             </div>
         </div>
 
@@ -259,7 +264,7 @@
             </div>
         </div>
 
-        <!-- Задание 2 (Обновлено: Сборка из блоков) -->
+        <!-- Задание 2 -->
         <div class="exercise" id="ex2">
             <h2>2. Make up the sentences.</h2>
             <p style="font-size: 0.9em; color: #666;">Click on the words below to build the sentence. Click on a word in the sentence to remove it.</p>
@@ -356,11 +361,37 @@
         <div id="score-display"></div>
 
         <button type="button" class="btn btn-check" id="check-btn">Check Answers (Проверить)</button>
-        <button type="submit" class="btn btn-submit" id="submit-btn" data-fs-submit-btn>Send to Teacher (Отправить)</button>
+        <button type="submit" class="btn btn-submit" id="submit-btn">Send to Teacher (Отправить)</button>
     </form>
 </div>
 
 <script>
+    // --- ФУНКЦИЯ ПЕРЕМЕШИВАНИЯ МАССИВА ---
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // --- ПЕРЕМЕШИВАНИЕ ВАРИАНТОВ В ЗАДАНИИ 0 (VOCABULARY) ---
+    function shuffleVocabOptions() {
+        const selects = document.querySelectorAll('#ex-vocab select');
+        selects.forEach(select => {
+            const options = Array.from(select.options).slice(1);
+            const shuffledOptions = shuffleArray(options);
+            select.innerHTML = '';
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = 'Select...';
+            select.appendChild(placeholder);
+            shuffledOptions.forEach(option => select.appendChild(option));
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', shuffleVocabOptions);
+
     // --- ЛОГИКА ДЛЯ ЗАДАНИЯ 2 (СБОРКА ПРЕДЛОЖЕНИЙ) ---
     const ex2Data = {
         1: ["The", "monkey", "laughing", "is"],
@@ -371,71 +402,44 @@
         6: ["The", "eating", "from the", "is", "giraffe", "tree"]
     };
 
-    // Перемешивание массива
-    function shuffleArray(array) {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-        return array;
-    }
-
-    // Инициализация блоков
     for (let i = 1; i <= 6; i++) {
         const sourceZone = document.getElementById(`source-${i}`);
         const targetZone = document.getElementById(`target-${i}`);
         const hiddenInput = document.getElementById(`input-Ex2_${i}`);
         
-        // Создаем блоки и перемешиваем
         const shuffledWords = shuffleArray([...ex2Data[i]]);
-        
         shuffledWords.forEach(word => {
             const block = document.createElement('div');
             block.className = 'word-block';
             block.textContent = word;
-            
-            // Клик по слову в источнике -> добавление в предложение
             block.addEventListener('click', function() {
                 targetZone.appendChild(this);
-                updateHiddenInput(i, targetZone, hiddenInput);
+                updateHiddenInput(targetZone, hiddenInput);
             });
-            
             sourceZone.appendChild(block);
         });
 
-        // Обработчик клика по зоне цели (чтобы убрать слово)
         targetZone.addEventListener('click', function(e) {
             if (e.target.classList.contains('word-block')) {
                 sourceZone.appendChild(e.target);
-                updateHiddenInput(i, targetZone, hiddenInput);
+                updateHiddenInput(targetZone, hiddenInput);
             }
         });
     }
 
-    // Обновление скрытого поля для отправки на Formspree
-    function updateHiddenInput(id, targetZone, hiddenInput) {
+    function updateHiddenInput(targetZone, hiddenInput) {
         const words = Array.from(targetZone.children).map(block => block.textContent);
         hiddenInput.value = words.join(' ');
     }
 
-
     // --- ЛОГИКА ПРОВЕРКИ ВСЕХ ЗАДАНИЙ ---
     document.getElementById('check-btn').addEventListener('click', function() {
         let scores = { vocab: 0, ex1: 0, ex2: 0, ex3: 0 };
-        
-        // Функция нормализации (убирает знаки препинания и лишние пробелы)
-        const normalize = (str) => {
-            return str.toLowerCase()
-                      .replace(/[.,!?]/g, '')
-                      .trim()
-                      .replace(/\s+/g, ' ');
-        };
+        const normalize = (str) => str.toLowerCase().replace(/[.,!?]/g, '').trim().replace(/\s+/g, ' ');
 
-        // Проверка Задания 0 (Vocabulary) и Задания 1 (Match)
         document.querySelectorAll('select[data-correct]').forEach(select => {
             const parent = select.closest('.question');
             parent.classList.remove('correct', 'incorrect');
-            
             if (select.value === select.dataset.correct) {
                 parent.classList.add('correct');
                 if(select.name.startsWith('V_')) scores.vocab++;
@@ -445,15 +449,11 @@
             }
         });
 
-        // Проверка Задания 2 (Сборка предложений)
         for(let i = 1; i <= 6; i++) {
             const parent = document.getElementById(`target-${i}`).closest('.question');
             const hiddenInput = document.getElementById(`input-Ex2_${i}`);
-            const correctAnswer = parent.dataset.correct;
-            
             parent.classList.remove('correct', 'incorrect');
-            
-            if (normalize(hiddenInput.value) === normalize(correctAnswer)) {
+            if (normalize(hiddenInput.value) === normalize(parent.dataset.correct)) {
                 parent.classList.add('correct');
                 scores.ex2++;
             } else {
@@ -461,19 +461,14 @@
             }
         }
 
-        // Проверка Задания 3 (Radio)
         for(let i = 1; i <= 5; i++) {
             const radios = document.getElementsByName(`Ex3_${i}`);
             const parent = radios[0].closest('.question');
             parent.classList.remove('correct', 'incorrect');
-            
             let isCorrect = false;
             radios.forEach(radio => {
-                if (radio.checked && radio.value === radio.dataset.correct) {
-                    isCorrect = true;
-                }
+                if (radio.checked && radio.value === radio.dataset.correct) isCorrect = true;
             });
-
             if (isCorrect) {
                 parent.classList.add('correct');
                 scores.ex3++;
@@ -482,17 +477,14 @@
             }
         }
 
-        // Итоговый подсчет
         const total = scores.vocab + scores.ex1 + scores.ex2 + scores.ex3;
         
-        // Обновление скрытых полей
         document.getElementById('score-vocab').value = scores.vocab;
         document.getElementById('score-ex1').value = scores.ex1;
         document.getElementById('score-ex2').value = scores.ex2;
         document.getElementById('score-ex3').value = scores.ex3;
         document.getElementById('score-total').value = total;
 
-        // Отображение результата
         const scoreDisplay = document.getElementById('score-display');
         scoreDisplay.style.display = 'block';
         scoreDisplay.innerHTML = `
@@ -505,40 +497,68 @@
             <span style="color: #4A90E2; font-size: 1.2em;">Total Score: ${total} / 24</span>
         `;
 
-        // Показ кнопки отправки
         document.getElementById('submit-btn').style.display = 'block';
-        
         scoreDisplay.scrollIntoView({ behavior: 'smooth' });
     });
 
-
-    // --- ПРОВЕРКА ОБЯЗАТЕЛЬНЫХ ПОЛЕЙ ПЕРЕД ОТПРАВКОЙ ---
-    document.getElementById('my-form').addEventListener('submit', function(e) {
+    // --- ОТПРАВКА ФОРМЫ НА FORMSPREE (ЧЕРЕЗ FETCH) ---
+    document.getElementById('my-form').addEventListener('submit', async function(e) {
+        e.preventDefault(); // Отменяем стандартную перезагрузку страницы
+        
         const submitBtn = document.getElementById('submit-btn');
         const nameInput = document.getElementById('name');
         const classInput = document.getElementById('class');
         
         // 1. Проверка, нажал ли ученик кнопку "Проверить"
         if (submitBtn.style.display !== 'block') {
-            e.preventDefault();
             alert('Пожалуйста, сначала нажмите "Check Answers" (Проверить), чтобы узнать свой результат!');
             return;
         }
 
         // 2. Проверка заполнения Имени и Класса
         if (!nameInput.value.trim() || !classInput.value.trim()) {
-            e.preventDefault();
             alert('Пожалуйста, обязательно заполните поля "Name" и "Class" перед отправкой учителю!');
-            
-            // Подсвечиваем пустые поля красным
             if (!nameInput.value.trim()) nameInput.style.border = '2px solid var(--error)';
             if (!classInput.value.trim()) classInput.style.border = '2px solid var(--error)';
-            
             return;
         } else {
-            // Убираем красную рамку, если все заполнено
             nameInput.style.border = '1px solid #ccc';
             classInput.style.border = '1px solid #ccc';
+        }
+
+        // 3. Блокируем кнопку и меняем текст
+        submitBtn.textContent = 'Sending... (Отправка...)';
+        submitBtn.disabled = true;
+
+        // 4. Собираем данные из формы
+        const formData = new FormData(this);
+
+        try {
+            // 5. Отправляем данные на Formspree
+            const response = await fetch(this.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                // Успешная отправка
+                document.getElementById('my-form').style.display = 'none'; // Скрываем форму
+                document.getElementById('success-message').style.display = 'block'; // Показываем сообщение
+            } else {
+                // Ошибка сервера
+                const data = await response.json();
+                alert('Ошибка при отправке: ' + (data.errors ? data.errors.map(err => err.message).join(', ') : 'Попробуйте позже.'));
+                submitBtn.textContent = 'Send to Teacher (Отправить)';
+                submitBtn.disabled = false;
+            }
+        } catch (error) {
+            // Сетевая ошибка
+            alert('Сетевая ошибка. Пожалуйста, проверьте подключение к интернету.');
+            submitBtn.textContent = 'Send to Teacher (Отправить)';
+            submitBtn.disabled = false;
         }
     });
 </script>
