@@ -115,7 +115,7 @@
         }
         .target-zone .word-block:hover { background: #b8daff; }
 
-        /* Кнопки */
+        /* Кнопка */
         .btn {
             padding: 12px 24px;
             border: none;
@@ -129,9 +129,7 @@
         }
         .btn-check { background: var(--primary); color: white; }
         .btn-check:hover { background: #357ABD; }
-        .btn-submit { background: var(--success); color: white; display: none; }
-        .btn-submit:hover { background: #6BBF1A; }
-        .btn-submit:disabled { background: #a0a0a0; cursor: not-allowed; }
+        .btn-check:disabled { background: #a0a0a0; cursor: not-allowed; }
 
         #score-display {
             display: none;
@@ -163,7 +161,14 @@
 <div class="container">
     <div id="success-message">🎉 Спасибо! Ваша работа успешно отправлена учителю.</div>
 
-    <form id="my-form" action="https://formspree.io/f/xljbobyk" method="POST">
+    <!-- ФОРМА ОТПРАВЛЯЕТСЯ НА WEB3FORMS -->
+    <form id="my-form" action="https://api.web3forms.com/submit" method="POST">
+        <!-- Ключ доступа Web3Forms -->
+        <input type="hidden" name="access_key" value="4ddea318-215e-48c6-91a9-7f423456b1ad">
+        
+        <!-- Тема письма -->
+        <input type="hidden" name="subject" value="Результаты теста Present Continuous">
+        
         <!-- Сбор данных ученика -->
         <div class="student-info">
             <div>
@@ -269,7 +274,7 @@
             <h2>2. Make up the sentences.</h2>
             <p style="font-size: 0.9em; color: #666;">Click on the words below to build the sentence. Click on a word in the sentence to remove it.</p>
             
-            <div class="question" data-correct="The monkey laughing is">
+            <div class="question" data-correct="The monkey is laughing">
                 <div class="sentence-builder">
                     <div class="target-zone" id="target-1"></div>
                     <div class="source-zone" id="source-1"></div>
@@ -277,7 +282,7 @@
                 <input type="hidden" name="Ex2_1" id="input-Ex2_1" value="">
             </div>
 
-            <div class="question" data-correct="swimming dolphin the sea in is The">
+            <div class="question" data-correct="The dolphin is swimming in the sea">
                 <div class="sentence-builder">
                     <div class="target-zone" id="target-2"></div>
                     <div class="source-zone" id="source-2"></div>
@@ -285,7 +290,7 @@
                 <input type="hidden" name="Ex2_2" id="input-Ex2_2" value="">
             </div>
 
-            <div class="question" data-correct="A hippo how learning is to run Look!">
+            <div class="question" data-correct="Look! A hippo is learning how to run">
                 <div class="sentence-builder">
                     <div class="target-zone" id="target-3"></div>
                     <div class="source-zone" id="source-3"></div>
@@ -293,7 +298,7 @@
                 <input type="hidden" name="Ex2_3" id="input-Ex2_3" value="">
             </div>
 
-            <div class="question" data-correct="am running I in the park">
+            <div class="question" data-correct="I am running in the park">
                 <div class="sentence-builder">
                     <div class="target-zone" id="target-4"></div>
                     <div class="source-zone" id="source-4"></div>
@@ -301,7 +306,7 @@
                 <input type="hidden" name="Ex2_4" id="input-Ex2_4" value="">
             </div>
 
-            <div class="question" data-correct="crocodile The crying on its own is">
+            <div class="question" data-correct="The crocodile is crying on its own">
                 <div class="sentence-builder">
                     <div class="target-zone" id="target-5"></div>
                     <div class="source-zone" id="source-5"></div>
@@ -309,7 +314,7 @@
                 <input type="hidden" name="Ex2_5" id="input-Ex2_5" value="">
             </div>
 
-            <div class="question" data-correct="The eating from the is giraffe tree">
+            <div class="question" data-correct="The giraffe is eating from the tree">
                 <div class="sentence-builder">
                     <div class="target-zone" id="target-6"></div>
                     <div class="source-zone" id="source-6"></div>
@@ -358,11 +363,12 @@
             </div>
         </div>
 
-        <div id="score-display"></div>
-
-        <button type="button" class="btn btn-check" id="check-btn">Check Answers (Проверить)</button>
-        <button type="submit" class="btn btn-submit" id="submit-btn">Send to Teacher (Отправить)</button>
+        <!-- ОДНА КНОПКА: ПРОВЕРИТЬ И ОТПРАВИТЬ -->
+        <button type="submit" class="btn btn-check" id="check-send-btn">Check &amp; Send (Проверить и отправить)</button>
     </form>
+
+    <!-- БЛОК РЕЗУЛЬТАТОВ ВЫНЕСЕН ЗА ПРЕДЕЛЫ ФОРМЫ, ЧТОБЫ НЕ СКРЫВАТЬСЯ -->
+    <div id="score-display"></div>
 </div>
 
 <script>
@@ -432,8 +438,15 @@
         hiddenInput.value = words.join(' ');
     }
 
-    // --- ЛОГИКА ПРОВЕРКИ ВСЕХ ЗАДАНИЙ ---
-    document.getElementById('check-btn').addEventListener('click', function() {
+    // --- ОБЪЕДИНЁННАЯ ЛОГИКА: ПРОВЕРКА + ОТПРАВКА ---
+    document.getElementById('my-form').addEventListener('submit', async function(e) {
+        e.preventDefault(); // Отменяем стандартную отправку формы
+
+        const submitBtn = document.getElementById('check-send-btn');
+        const nameInput = document.getElementById('name');
+        const classInput = document.getElementById('class');
+
+        // === ЭТАП 1: ПРОВЕРКА ОТВЕТОВ ===
         let scores = { vocab: 0, ex1: 0, ex2: 0, ex3: 0 };
         const normalize = (str) => str.toLowerCase().replace(/[.,!?]/g, '').trim().replace(/\s+/g, ' ');
 
@@ -485,6 +498,7 @@
         document.getElementById('score-ex3').value = scores.ex3;
         document.getElementById('score-total').value = total;
 
+        // === ПОКАЗЫВАЕМ РЕЗУЛЬТАТЫ (БЛОК ВНЕ ФОРМЫ) ===
         const scoreDisplay = document.getElementById('score-display');
         scoreDisplay.style.display = 'block';
         scoreDisplay.innerHTML = `
@@ -496,45 +510,26 @@
             <hr style="margin: 10px 0; border: 0; border-top: 1px solid #ccc;">
             <span style="color: #4A90E2; font-size: 1.2em;">Total Score: ${total} / 24</span>
         `;
-
-        document.getElementById('submit-btn').style.display = 'block';
         scoreDisplay.scrollIntoView({ behavior: 'smooth' });
-    });
 
-    // --- ОТПРАВКА ФОРМЫ НА FORMSPREE (ЧЕРЕЗ FETCH) ---
-    document.getElementById('my-form').addEventListener('submit', async function(e) {
-        e.preventDefault(); // Отменяем стандартную перезагрузку страницы
-        
-        const submitBtn = document.getElementById('submit-btn');
-        const nameInput = document.getElementById('name');
-        const classInput = document.getElementById('class');
-        
-        // 1. Проверка, нажал ли ученик кнопку "Проверить"
-        if (submitBtn.style.display !== 'block') {
-            alert('Пожалуйста, сначала нажмите "Check Answers" (Проверить), чтобы узнать свой результат!');
-            return;
-        }
-
-        // 2. Проверка заполнения Имени и Класса
+        // === ЭТАП 2: ПРОВЕРКА ЗАПОЛНЕНИЯ ИМЕНИ И КЛАССА ===
         if (!nameInput.value.trim() || !classInput.value.trim()) {
-            alert('Пожалуйста, обязательно заполните поля "Name" и "Class" перед отправкой учителю!');
+            alert('Ваши баллы подсчитаны, но для отправки учителю заполните поля "Name" и "Class"!');
             if (!nameInput.value.trim()) nameInput.style.border = '2px solid var(--error)';
             if (!classInput.value.trim()) classInput.style.border = '2px solid var(--error)';
-            return;
+            return; // Прерываем отправку, но результаты уже видны
         } else {
             nameInput.style.border = '1px solid #ccc';
             classInput.style.border = '1px solid #ccc';
         }
 
-        // 3. Блокируем кнопку и меняем текст
+        // === ЭТАП 3: ОТПРАВКА НА WEB3FORMS ===
         submitBtn.textContent = 'Sending... (Отправка...)';
         submitBtn.disabled = true;
 
-        // 4. Собираем данные из формы
         const formData = new FormData(this);
 
         try {
-            // 5. Отправляем данные на Formspree
             const response = await fetch(this.action, {
                 method: 'POST',
                 body: formData,
@@ -544,20 +539,20 @@
             });
 
             if (response.ok) {
-                // Успешная отправка
-                document.getElementById('my-form').style.display = 'none'; // Скрываем форму
-                document.getElementById('success-message').style.display = 'block'; // Показываем сообщение
+                // Скрываем только форму, блок результатов остаётся видимым
+                document.getElementById('my-form').style.display = 'none';
+                document.getElementById('success-message').style.display = 'block';
+                // Прокручиваем к сообщению об успехе
+                document.getElementById('success-message').scrollIntoView({ behavior: 'smooth' });
             } else {
-                // Ошибка сервера
                 const data = await response.json();
-                alert('Ошибка при отправке: ' + (data.errors ? data.errors.map(err => err.message).join(', ') : 'Попробуйте позже.'));
-                submitBtn.textContent = 'Send to Teacher (Отправить)';
+                alert('Ошибка при отправке: ' + (data.message || 'Попробуйте позже.'));
+                submitBtn.textContent = 'Check & Send (Проверить и отправить)';
                 submitBtn.disabled = false;
             }
         } catch (error) {
-            // Сетевая ошибка
             alert('Сетевая ошибка. Пожалуйста, проверьте подключение к интернету.');
-            submitBtn.textContent = 'Send to Teacher (Отправить)';
+            submitBtn.textContent = 'Check & Send (Проверить и отправить)';
             submitBtn.disabled = false;
         }
     });
